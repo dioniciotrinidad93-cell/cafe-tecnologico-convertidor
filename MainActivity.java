@@ -218,7 +218,22 @@ public class MainActivity extends Activity {
     static final int NUM_VIAS_CONV = 5;
 
     static final String AYUDA_NOVEDADES =
-            "Novedades de la versión 1.11.0.\n\n"
+            "Novedades de la versión 1.12.0.\n\n"
+            + "Diseño de voz, función experimental. Hay una sección nueva. Paso 1: describe la voz "
+            + "que quieres, ponle nombre, elige el género y pulsa Crear la voz y escuchar la "
+            + "muestra. Paso 2: en Mis voces diseñadas puedes escuchar la muestra, cambiar el "
+            + "nombre, borrar una voz o recuperar las que ya están guardadas en Google. Paso 3: "
+            + "marca Usar mi voz diseñada al convertir. Paso 4: en las conversaciones, si un "
+            + "nombre del diálogo coincide con el de una voz diseñada, usa esa voz; también "
+            + "puedes elegir una segunda voz diseñada.\n\n"
+            + "Ten en cuenta: crear voces gasta cupo de tu clave. En una conversación con voces "
+            + "diseñadas, cada intervención es una petición aparte, con un máximo de 24, y la app "
+            + "te dice cuántas serán antes de empezar. Puedes guardar hasta 200 voces por "
+            + "proyecto, y una voz que no uses en un año caduca. Las voces se crean en español.";
+
+    static final String AYUDA_ANTERIORES =
+            "Novedades anteriores. Aquí están las de las tres versiones previas.\n\n"
+            + "Novedades de la versión 1.11.0.\n\n"
             + "Pantalla más sencilla. Arriba quedan solo lo esencial: el texto, el botón Convertir "
             + "a audio y el estado. Todo lo demás está en secciones que se abren y se cierran con "
             + "un toque: Voz y estilo; Herramientas, con expresiones, efectos, sonidos y "
@@ -238,10 +253,8 @@ public class MainActivity extends Activity {
             + "muestra de la voz elegida. Se genera con tu clave y gasta una petición, pero se "
             + "guarda en el teléfono: la próxima vez que la escuches no gasta nada ni necesita "
             + "internet. Si pulsas el botón mientras suena, se detiene. Con la segunda voz en "
-            + "Automática no hay muestra, porque se elige sola.";
-
-    static final String AYUDA_ANTERIORES =
-            "Novedades anteriores. Aquí están las de las tres versiones previas.\n\n"
+            + "Automática no hay muestra, porque se elige sola."
+            + "\n\n"
             + "Novedades de la versión 1.10.0.\n"
             + "Clave API guardada. Cuando hay una clave en el cuadro, la etiqueta que está encima "
             + "dice: Clave guardada. Toca el cuadro para cambiarla o borrarla. La clave se guarda "
@@ -280,15 +293,7 @@ public class MainActivity extends Activity {
             + "Música clásica. Hay ocho piezas de piano de dominio público o con licencia libre, "
             + "para usar de fondo: Claro de luna, Patética, Nocturno, Gota de lluvia, Sonata fácil, "
             + "Impromptu, Aria Goldberg y Gimnopedia. Se descargan aparte, unos 19 megas, desde la "
-            + "pantalla de sonidos. Los créditos están en Licencias."
-            + "\n\n"
-            + "Novedades de la versión 1.8.0.\n"
-            + "Sonidos de ambiente y emociones. Hay 98 sonidos que se descargan una sola vez, unos "
-            + "20 megas, desde el botón Sonidos de ambiente y emociones. Pulsa un sonido para "
-            + "escucharlo; mantenlo presionado para usarlo de fondo del audio o insertarlo como "
-            + "efecto con una etiqueta como [sonido lluvia 1]. El fondo suena debajo de toda la "
-            + "voz, con volumen bajo, medio o alto. El botón Licencias dice de dónde viene cada "
-            + "sonido.";
+            + "pantalla de sonidos. Los créditos están en Licencias.";
 
     SharedPreferences prefs;
     ScrollView pantalla;
@@ -341,6 +346,15 @@ public class MainActivity extends Activity {
 
     // Biblioteca de voces (experimental)
     CheckBox usarBib;
+    // Diseño de voz
+    LinearLayout contDis;
+    EditText campoDisDesc, campoDisNombre;
+    Spinner listaDisGenero, listaDis, listaDis2;
+    CheckBox usarDis;
+    Button[] botonesDis;
+    List<VocesDisenadas.Voz> disVoces = new ArrayList<>();
+    boolean cargandoDis = false;
+    boolean disConfirmado = false;
     Button botonCargarBib, botonProbarBib;
     Spinner listaBibRegion, listaBibGenero, listaBibVoz, listaBibVoz2;
     List<Audio.Biblioteca.Voz> bibTodas = new ArrayList<>();
@@ -596,6 +610,12 @@ public class MainActivity extends Activity {
                 "Biblioteca de voces, función experimental", false);
         contBib = secBib.envoltura;
         construirBiblioteca(secBib.cuerpo);
+
+        // Diseño de voz (experimental)
+        Seccion secDis = nuevaSeccion(raiz, "diseno",
+                "Diseño de voz, función experimental", false);
+        contDis = secDis.envoltura;
+        construirDiseno(secDis.cuerpo);
 
         // Tema, actualizaciones, canales y licencias
         secAjustes = nuevaSeccion(raiz, "ajustes", "Tema, actualizaciones, canales y licencias",
@@ -1115,6 +1135,9 @@ public class MainActivity extends Activity {
                 .putString("nombre", campoNombre.getText().toString())
                 .putString("formato", (String) listaFormato.getSelectedItem())
                 .putBoolean("bib_usar", usarBib.isChecked())
+                .putBoolean("dis_usar", usarDis.isChecked())
+                .putString("dis_voz", idDis(listaDis, 0))
+                .putString("dis_voz2", idDis(listaDis2, 1))
                 .putString("bib_region", regionBibElegida())
                 .putInt("bib_genero", Math.max(0, listaBibGenero.getSelectedItemPosition()))
                 .putString("bib_voz", bibVozId)
@@ -1205,8 +1228,12 @@ public class MainActivity extends Activity {
         final String modelo = (String) listaModelo.getSelectedItem();
         final VocesSistema.Motor motorSis = motorElegido();
         final boolean sistema = motorSis != null;
-        final Audio.Biblioteca.Voz vozBib = !sistema && usarBib.isChecked() ? bibElegida() : null;
-        final String voz = vozBib != null ? vozBib.id : vozElegida();
+        final boolean quiereDis = !sistema && usarDis.isChecked();
+        final VocesDisenadas.Voz vozDis = quiereDis ? disElegida(listaDis, 0) : null;
+        final Audio.Biblioteca.Voz vozBib = !sistema && !quiereDis && usarBib.isChecked()
+                ? bibElegida() : null;
+        final String voz = vozDis != null ? vozDis.id
+                : vozBib != null ? vozBib.id : vozElegida();
         final String formato = (String) listaFormato.getSelectedItem();
 
         if (texto.isEmpty()) {
@@ -1222,7 +1249,12 @@ public class MainActivity extends Activity {
             return;
         }
         if (plan.bloquesVoz > 0) {
-            if (!sistema && usarBib.isChecked() && vozBib == null) {
+            if (quiereDis && vozDis == null) {
+                rechazar("Marcaste usar una voz diseñada, pero no tienes ninguna elegida. Crea "
+                        + "una o recupera tus voces, o desmarca la casilla.");
+                return;
+            }
+            if (!sistema && !quiereDis && usarBib.isChecked() && vozBib == null) {
                 rechazar("Marcaste usar la biblioteca de voces, pero no hay una voz elegida. "
                         + "Carga las voces y elige una, o desmarca la casilla.");
                 return;
@@ -1293,7 +1325,38 @@ public class MainActivity extends Activity {
         // Conversación: "Nombre:" al inicio de cada línea, de dos a seis nombres.
         final Audio.Conversacion conv = plan.bloquesVoz > 0 ? Audio.Conversacion.detectar(texto) : null;
         boolean mismaVoz = false;
-        if (conv != null && !sistema) {
+        final boolean porTurnos = conv != null && vozDis != null;
+        if (porTurnos) {
+            VocesDisenadas.repartir(conv, disVoces, vozDis, disElegida(listaDis2, 1));
+            int peticiones = contarPeticiones(plan, texto);
+            if (peticiones > VocesDisenadas.MAX_PETICIONES) {
+                rechazar("Con voces diseñadas, cada intervención es una petición aparte. Este "
+                        + "diálogo necesita " + peticiones + " y el máximo es "
+                        + VocesDisenadas.MAX_PETICIONES + ". Conviértelo en partes.");
+                return;
+            }
+            if (!disConfirmado) {
+                StringBuilder reparto = new StringBuilder();
+                for (int i = 0; i < conv.nombres.length; i++) {
+                    reparto.append(conv.nombres[i]).append(": ")
+                            .append(nombreVoz(conv.voces[i])).append(".\n");
+                }
+                new AlertDialog.Builder(this)
+                        .setTitle("Conversación con voces diseñadas")
+                        .setMessage("Voces:\n" + reparto + "\nCada intervención se pide por "
+                                + "separado: se harán " + peticiones + " peticiones con tu clave. "
+                                + "Si Google pide esperar, la conversión tardará más.")
+                        .setPositiveButton("Convertir", (d, w) -> {
+                            disConfirmado = true;
+                            convertir();
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show();
+                return;
+            }
+        }
+        disConfirmado = false;
+        if (conv != null && !sistema && !porTurnos) {
             String voz2;
             if (vozBib != null) {
                 voz2 = bibVoz2Id;
@@ -1345,7 +1408,8 @@ public class MainActivity extends Activity {
             inicio += " Conversación entre " + entre(conv.nombres) + ". " + usos + "."
                     + (mismaVoz ? " Elegiste la misma voz para los dos primeros, así que la "
                         + "segunda es automática." : "")
-                    + (conv.nombres.length > 2 ? " Con más de dos voces el audio se pide por "
+                    + (porTurnos ? " Cada intervención se pide por separado."
+                        : conv.nombres.length > 2 ? " Con más de dos voces el audio se pide por "
                         + "tramos, así que tarda más y gasta más cupo." : "");
         }
         if (plan.bloquesVoz > 1) inicio += " Se convertirá en " + plan.bloquesVoz + " bloques.";
@@ -1420,7 +1484,24 @@ public class MainActivity extends Activity {
                         continue;
                     }
                     byte[] datos;
-                    if (conv != null) {
+                    if (porTurnos) {
+                        List<Audio.Conversacion.Turno> turnos = conv.turnos(paso.texto);
+                        if (turnos.isEmpty()) continue;
+                        List<Audio> partes = new ArrayList<>();
+                        List<Audio.Conversacion.Turno> juntos = VocesDisenadas.juntar(turnos);
+                        for (int k = 0; k < juntos.size(); k++) {
+                            if (cancelar) throw new Exception(MSG_DETENIDA);
+                            Audio.Conversacion.Turno t = juntos.get(k);
+                            avisar("Intervención " + (k + 1) + " de " + juntos.size() + ", "
+                                    + conv.nombres[t.h - 1] + ".");
+                            partes.add(Audio.desdeBytes(pedirDisenada(clave, modelo, estilo,
+                                    t.t, conv.voces, t.h - 1)));
+                        }
+                        datos = Audio.unir(partes, 350, 0);
+                        conv.hablante = conv.ultimoDe(turnos);
+                    } else if (vozDis != null) {
+                        datos = pedirDisenada(clave, modelo, estilo, paso.texto, vozActual, 0);
+                    } else if (conv != null) {
                         List<Audio.Conversacion.Turno> turnos = conv.turnos(paso.texto);
                         if (turnos.isEmpty()) continue;
                         if (conv.nombres.length <= 2) {
@@ -1578,6 +1659,7 @@ public class MainActivity extends Activity {
         boolean sis = m != null;
         contGemini.setVisibility(sis ? View.GONE : View.VISIBLE);
         contBib.setVisibility(sis ? View.GONE : View.VISIBLE);
+        contDis.setVisibility(sis ? View.GONE : View.VISIBLE);
         contSistema.setVisibility(sis ? View.VISIBLE : View.GONE);
         if (sis && !m.paquete.equals(sisMotorCargado)) {
             cargarSistema(m);
@@ -3029,6 +3111,429 @@ public class MainActivity extends Activity {
         return sb.toString();
     }
 
+    // ---------- Diseño de voz (función experimental, versión 1.12.0) ----------
+
+    void construirDiseno(LinearLayout raiz) {
+        TextView nota = new TextView(this);
+        nota.setText("Describe con palabras la voz que quieres y Google la crea con tu clave. "
+                + "Puedes guardar hasta 200 voces por proyecto; una voz que no uses en un año "
+                + "caduca. Crear una voz gasta cupo.");
+        nota.setTextSize(16);
+        raiz.addView(nota);
+
+        disVoces = VocesDisenadas.leer(prefs.getString("dis_voces", "[]"));
+
+        campoDisDesc = new EditText(this);
+        campoDisDesc.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        campoDisDesc.setMinLines(2);
+        campoDisDesc.setHint("Ejemplo: hombre mexicano de unos 40 años, voz cálida y grave, "
+                + "como locutor de radio");
+        campoDisDesc.setText(prefs.getString("dis_desc", ""));
+        agregar(raiz, "Paso 1. Descripción de la voz nueva", campoDisDesc);
+
+        campoDisNombre = new EditText(this);
+        campoDisNombre.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        campoDisNombre.setSingleLine(true);
+        campoDisNombre.setHint("Ejemplo: Carlos");
+        agregar(raiz, "Nombre para la voz", campoDisNombre);
+
+        listaDisGenero = new Spinner(this);
+        listaDisGenero.setAdapter(adaptador(new String[] {"Hombre", "Mujer"}));
+        agregar(raiz, "Género de la voz nueva", listaDisGenero);
+
+        Button crear = botonDis(raiz, "Crear la voz y escuchar la muestra");
+
+        listaDis = new Spinner(this);
+        agregar(raiz, "Paso 2. Mis voces diseñadas", listaDis);
+        Button oir = botonDis(raiz, "Escuchar la muestra de la voz diseñada elegida");
+        Button renombrar = botonDis(raiz, "Cambiar el nombre de la voz elegida");
+        Button borrar = botonDis(raiz, "Borrar la voz elegida");
+        Button recuperar = botonDis(raiz, "Recuperar mis voces guardadas en Google");
+        botonesDis = new Button[] {crear, oir, renombrar, borrar, recuperar};
+
+        usarDis = new CheckBox(this);
+        usarDis.setText("Paso 3. Usar mi voz diseñada al convertir, en lugar de la lista Voz");
+        usarDis.setChecked(prefs.getBoolean("dis_usar", false) && !usarBib.isChecked());
+        raiz.addView(usarDis);
+
+        listaDis2 = new Spinner(this);
+        agregar(raiz, "Paso 4. Segunda voz diseñada para conversaciones", listaDis2);
+        TextView nota2 = new TextView(this);
+        nota2.setText("En un diálogo, si un nombre coincide con el de una voz diseñada, como "
+                + "Carlos:, esa persona usa esa voz. Cada intervención se pide por separado.");
+        nota2.setTextSize(16);
+        raiz.addView(nota2);
+
+        llenarDis(prefs.getString("dis_voz", ""), prefs.getString("dis_voz2", ""));
+
+        crear.setOnClickListener(v -> crearVozDisenada());
+        oir.setOnClickListener(v -> oirDisenada());
+        renombrar.setOnClickListener(v -> renombrarDisenada());
+        borrar.setOnClickListener(v -> borrarDisenada());
+        recuperar.setOnClickListener(v -> recuperarDisenadas());
+        usarDis.setOnCheckedChangeListener((b, marcada) -> {
+            if (marcada && usarBib.isChecked()) usarBib.setChecked(false);
+            if (marcada && disVoces.isEmpty()) {
+                decir("Marcaste usar tu voz diseñada. Primero crea una o recupera tus voces.");
+            } else {
+                decir(marcada ? "Se usará tu voz diseñada al convertir."
+                        : "Ya no se usará la voz diseñada.");
+            }
+        });
+    }
+
+    Button botonDis(LinearLayout raiz, String texto) {
+        Button b = new Button(this);
+        b.setText(texto);
+        raiz.addView(b);
+        return b;
+    }
+
+    void llenarDis(String id, String id2) {
+        String[] uno = new String[Math.max(1, disVoces.size())];
+        String[] dos = new String[disVoces.size() + 1];
+        uno[0] = "Todavía no tienes voces";
+        dos[0] = "Automática";
+        int sel = 0, sel2 = 0;
+        for (int i = 0; i < disVoces.size(); i++) {
+            VocesDisenadas.Voz v = disVoces.get(i);
+            uno[i] = v.etiqueta();
+            dos[i + 1] = v.etiqueta();
+            if (v.id.equals(id)) sel = i;
+            if (v.id.equals(id2)) sel2 = i + 1;
+        }
+        listaDis.setAdapter(adaptador(uno));
+        listaDis.setSelection(sel);
+        listaDis2.setAdapter(adaptador(dos));
+        listaDis2.setSelection(sel2);
+    }
+
+    /** Voz elegida en una de las dos listas; desfase es 1 si la lista empieza con Automática. */
+    VocesDisenadas.Voz disElegida(Spinner lista, int desfase) {
+        int pos = lista.getSelectedItemPosition() - desfase;
+        return pos >= 0 && pos < disVoces.size() ? disVoces.get(pos) : null;
+    }
+
+    String idDis(Spinner lista, int desfase) {
+        VocesDisenadas.Voz v = disElegida(lista, desfase);
+        return v == null ? "" : v.id;
+    }
+
+    void guardarDis(String id, String id2) {
+        prefs.edit().putString("dis_voces", VocesDisenadas.escribir(disVoces))
+                .putString("dis_voz", id).putString("dis_voz2", id2).apply();
+        llenarDis(id, id2);
+    }
+
+    File archivoDisenada(String id) {
+        File dir = new File(getFilesDir(), "disenadas");
+        dir.mkdirs();
+        return new File(dir, id.replaceAll("[^A-Za-z0-9._-]", "_") + ".wav");
+    }
+
+    interface TrabajoDis {
+        Object hacer(String clave) throws Exception;
+    }
+
+    interface FinDis {
+        void listo(Object resultado);
+    }
+
+    /** Hace en segundo plano una consulta de Diseño de voz, con avisos y sonidos. */
+    void tareaDis(String aviso, final TrabajoDis trabajo, final FinDis fin) {
+        if (ocupado || perfeccionando) {
+            decir("Espera a que termine la tarea en curso.");
+            return;
+        }
+        final String clave = campoClave.getText().toString().trim();
+        if (clave.isEmpty()) {
+            rechazar("Falta la clave API. Escríbela o pégala en la sección Clave API de Google "
+                    + "Gemini.");
+            pedirClave();
+            return;
+        }
+        guardarPrefs();
+        detenerMuestra();
+        ocupado = true;
+        cancelar = false;
+        botonConvertir.setEnabled(false);
+        for (Button b : botonesDis) b.setEnabled(false);
+        decir(aviso);
+        iniciarCarga();
+        new Thread(() -> {
+            Object r = null;
+            String error = null;
+            try {
+                r = trabajo.hacer(clave);
+            } catch (Exception e) {
+                error = e.getMessage() == null ? e.toString() : e.getMessage();
+            }
+            final Object resultado = r;
+            final String falla = error;
+            ui.post(() -> {
+                ocupado = false;
+                detenerCarga();
+                botonConvertir.setEnabled(true);
+                for (Button b : botonesDis) b.setEnabled(true);
+                if (falla != null) {
+                    sonar("aviso");
+                    decir("No se pudo completar. " + falla);
+                    return;
+                }
+                fin.listo(resultado);
+            });
+        }).start();
+    }
+
+    /** Guarda la muestra que manda Google con la voz; devuelve false si no vino. */
+    boolean guardarMuestraDis(JSONObject r, String id) throws Exception {
+        JSONObject m = r.optJSONObject("sample_audio");
+        if (m == null) m = r.optJSONObject("sampleAudio");
+        if (m == null || m.optString("data").isEmpty()) return false;
+        byte[] datos = decodificar(m.getString("data"));
+        if (!Audio.esWav(datos)) datos = Audio.aWav(datos, 24000, 1);
+        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(archivoDisenada(id))) {
+            fos.write(datos);
+        }
+        return true;
+    }
+
+    void crearVozDisenada() {
+        final String desc = campoDisDesc.getText().toString().trim();
+        if (desc.isEmpty()) {
+            rechazar("Describe la voz que quieres crear.");
+            campoDisDesc.requestFocus();
+            return;
+        }
+        String escrito = campoDisNombre.getText().toString().trim();
+        final String nombre = escrito.isEmpty() ? "Mi voz " + (disVoces.size() + 1) : escrito;
+        if (VocesDisenadas.porNombre(disVoces, nombre) != null) {
+            rechazar("Ya tienes una voz llamada " + nombre + ". Escribe otro nombre.");
+            campoDisNombre.requestFocus();
+            return;
+        }
+        final String genero = listaDisGenero.getSelectedItemPosition() == 1 ? "female" : "male";
+        final String modelo = (String) listaModelo.getSelectedItem();
+        prefs.edit().putString("dis_desc", desc).apply();
+        tareaDis("Creando la voz " + nombre + ". Puede tardar un minuto.", clave -> {
+            JSONObject voz = new JSONObject()
+                    .put("model", modelo)
+                    .put("type", "prompted")
+                    .put("display_name", nombre)
+                    .put("gender", genero)
+                    .put("language_code", VocesDisenadas.IDIOMA)
+                    .put("prompted", new JSONObject().put("input", desc));
+            JSONObject r = new JSONObject(post(BASE + "/voices", clave,
+                    new JSONObject().put("store", true).put("voice", voz).toString()));
+            String id = r.optString("id");
+            if (!VocesDisenadas.esDisenada(id)) {
+                throw new Exception("Google respondió, pero sin el identificador de la voz. Pulsa "
+                        + "Recuperar mis voces guardadas en Google.");
+            }
+            boolean hayMuestra = false;
+            try {
+                hayMuestra = guardarMuestraDis(r, id);
+            } catch (Exception ignorada) {
+                // la voz ya existe; la muestra se puede pedir después
+            }
+            return new Object[] {new VocesDisenadas.Voz(id, nombre, genero), hayMuestra};
+        }, res -> {
+            Object[] x = (Object[]) res;
+            VocesDisenadas.Voz v = (VocesDisenadas.Voz) x[0];
+            String segunda = idDis(listaDis2, 1);
+            disVoces.add(v);
+            guardarDis(v.id, segunda);
+            campoDisNombre.setText("");
+            sonar("exito");
+            if ((Boolean) x[1]) {
+                reproducirMuestra(archivoDisenada(v.id), v.nombre, false);
+            } else {
+                decir("Voz " + v.nombre + " creada. Pulsa Escuchar la muestra.");
+            }
+        });
+    }
+
+    void oirDisenada() {
+        if (ocupado || perfeccionando) return;
+        if (muestraSonando()) {
+            detenerMuestra();
+            decir("Muestra detenida.");
+            return;
+        }
+        final VocesDisenadas.Voz v = disElegida(listaDis, 0);
+        if (v == null) {
+            rechazar("Todavía no tienes voces diseñadas.");
+            return;
+        }
+        final File archivo = archivoDisenada(v.id);
+        if (archivo.exists() && archivo.length() > 0) {
+            reproducirMuestra(archivo, v.nombre, true);
+            return;
+        }
+        tareaDis("Descargando la muestra de la voz " + v.nombre + ".", clave -> {
+            JSONObject r = new JSONObject(obtener(BASE + "/voices/" + v.id, clave));
+            if (!guardarMuestraDis(r, v.id)) throw new Exception("Google no mandó la muestra.");
+            return null;
+        }, res -> reproducirMuestra(archivo, v.nombre, false));
+    }
+
+    void renombrarDisenada() {
+        if (ocupado || perfeccionando) return;
+        final VocesDisenadas.Voz v = disElegida(listaDis, 0);
+        if (v == null) {
+            rechazar("Todavía no tienes voces diseñadas.");
+            return;
+        }
+        final EditText campo = new EditText(this);
+        campo.setSingleLine(true);
+        campo.setText(v.nombre);
+        campo.setContentDescription("Nombre nuevo de la voz");
+        new AlertDialog.Builder(this)
+                .setTitle("Cambiar el nombre de " + v.nombre)
+                .setView(campo)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    String n = campo.getText().toString().trim();
+                    VocesDisenadas.Voz otra = VocesDisenadas.porNombre(disVoces, n);
+                    if (n.isEmpty() || (otra != null && otra != v)) {
+                        rechazar("Ese nombre está vacío o ya lo usa otra voz.");
+                        return;
+                    }
+                    String segunda = idDis(listaDis2, 1);
+                    v.nombre = n;
+                    guardarDis(v.id, segunda);
+                    decir("La voz ahora se llama " + n + ".");
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    void borrarDisenada() {
+        if (ocupado || perfeccionando) return;
+        final VocesDisenadas.Voz v = disElegida(listaDis, 0);
+        if (v == null) {
+            rechazar("Todavía no tienes voces diseñadas.");
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Borrar la voz " + v.nombre)
+                .setMessage("Se borrará de la app y de tu proyecto de Google. No se puede deshacer.")
+                .setPositiveButton("Borrar", (d, w) -> tareaDis("Borrando la voz " + v.nombre + ".",
+                        clave -> {
+                            try {
+                                eliminar(BASE + "/voices/" + v.id, clave);
+                            } catch (ApiException e) {
+                                if (e.codigo != 404) throw e;
+                            }
+                            return null;
+                        }, res -> {
+                            String segunda = idDis(listaDis2, 1);
+                            disVoces.remove(v);
+                            archivoDisenada(v.id).delete();
+                            guardarDis("", segunda.equals(v.id) ? "" : segunda);
+                            decir("Voz " + v.nombre + " borrada.");
+                        }))
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    void eliminar(String direccion, String clave) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(direccion).openConnection();
+        c.setRequestMethod("DELETE");
+        c.setConnectTimeout(30000);
+        c.setReadTimeout(60000);
+        c.setRequestProperty("x-goog-api-key", clave);
+        int codigo = c.getResponseCode();
+        String resp = leer(codigo >= 400 ? c.getErrorStream() : c.getInputStream());
+        c.disconnect();
+        if (codigo >= 400) throw new ApiException(codigo, mensajeError(resp, codigo), resp);
+    }
+
+    void recuperarDisenadas() {
+        tareaDis("Buscando tus voces en Google.", clave -> {
+            List<VocesDisenadas.Voz> r = new ArrayList<>();
+            String token = "";
+            for (int pagina = 0; pagina < 5; pagina++) {
+                String url = BASE + "/voices?type=prompted&page_size=100";
+                if (!token.isEmpty()) {
+                    url += "&page_token=" + java.net.URLEncoder.encode(token, "UTF-8");
+                }
+                JSONObject resp = new JSONObject(obtener(url, clave));
+                JSONArray lista = resp.optJSONArray("voices");
+                if (lista != null) {
+                    for (int i = 0; i < lista.length(); i++) {
+                        JSONObject o = lista.optJSONObject(i);
+                        if (o == null || !VocesDisenadas.esDisenada(o.optString("id"))) continue;
+                        r.add(new VocesDisenadas.Voz(o.optString("id"),
+                                o.optString("display_name", o.optString("displayName",
+                                        "Voz recuperada")), o.optString("gender")));
+                    }
+                }
+                token = resp.optString("next_page_token", resp.optString("nextPageToken", ""));
+                if (token.isEmpty()) break;
+            }
+            return r;
+        }, res -> {
+            String primera = idDis(listaDis, 0);
+            String segunda = idDis(listaDis2, 1);
+            int nuevas = 0;
+            for (Object o : (List<?>) res) {
+                VocesDisenadas.Voz v = (VocesDisenadas.Voz) o;
+                if (VocesDisenadas.porId(disVoces, v.id) != null) continue;
+                String base = v.nombre;
+                for (int n = 2; VocesDisenadas.porNombre(disVoces, v.nombre) != null; n++) {
+                    v.nombre = base + " " + n;
+                }
+                disVoces.add(v);
+                nuevas++;
+            }
+            guardarDis(primera, segunda);
+            sonar("exito");
+            decir("Voces recuperadas: " + nuevas + " nuevas. En total tienes " + disVoces.size()
+                    + ".");
+        });
+    }
+
+    /** Peticiones que hará una conversación con voces diseñadas. */
+    int contarPeticiones(Efectos.Plan plan, String texto) {
+        Audio.Conversacion c = Audio.Conversacion.detectar(texto);
+        if (c == null) return 0;
+        int total = 0;
+        for (Efectos.Paso p : plan.pasos) {
+            if (p.tipo == Efectos.EFECTO || p.tipo == Efectos.SONIDO || p.tipo == Efectos.PAUSA
+                    || p.tipo == Efectos.FONDO) {
+                continue;
+            }
+            List<Audio.Conversacion.Turno> turnos = c.turnos(p.texto);
+            total += VocesDisenadas.juntar(turnos).size();
+            c.hablante = c.ultimoDe(turnos);
+        }
+        return total;
+    }
+
+    /**
+     * Pide un texto con la voz voces[i]. Si es una voz diseñada y Google la rechaza, la cambia
+     * por una de las 30 de siempre y lo avisa.
+     */
+    byte[] pedirDisenada(String clave, String modelo, String estilo, String texto,
+                         String[] voces, int i) throws Exception {
+        try {
+            return pedirConReintentos(clave, modelo, voces[i], estilo, texto, null, null);
+        } catch (Exception e) {
+            if (!VocesDisenadas.esDisenada(voces[i])) throw e;
+            int codigo = e instanceof ApiException ? ((ApiException) e).codigo : -1;
+            if (!Audio.Biblioteca.fallaPorVoz(codigo, e.getMessage())) throw e;
+            VocesDisenadas.Voz v = VocesDisenadas.porId(disVoces, voces[i]);
+            voces[i] = v != null ? v.respaldo() : "Kore";
+            String m = "La voz diseñada " + (v != null ? v.nombre : "") + " no funcionó y se usó "
+                    + voces[i] + ", de las 30 de siempre.";
+            avisoVoz += " Aviso: " + m;
+            avisar(m + " " + e.getMessage());
+            return pedirConReintentos(clave, modelo, voces[i], estilo, texto, null, null);
+        }
+    }
+
     // ---------- Biblioteca de voces (función experimental) ----------
 
     void construirBiblioteca(LinearLayout raiz) {
@@ -3115,6 +3620,7 @@ public class MainActivity extends Activity {
         botonCargarBib.setOnClickListener(v -> cargarVocesBib());
         botonProbarBib.setOnClickListener(v -> probarVozBib());
         usarBib.setOnCheckedChangeListener((b, marcada) -> {
+            if (marcada && usarDis != null && usarDis.isChecked()) usarDis.setChecked(false);
             if (marcada && bibTodas.isEmpty()) {
                 decir("Marcaste usar la biblioteca. Primero pulsa Cargar las voces en español de "
                         + "la biblioteca.");
@@ -3199,6 +3705,10 @@ public class MainActivity extends Activity {
     }
 
     String nombreVoz(String id) {
+        if (VocesDisenadas.esDisenada(id)) {
+            VocesDisenadas.Voz d = VocesDisenadas.porId(disVoces, id);
+            return d != null ? d.nombre : "diseñada";
+        }
         if (!esBiblioteca(id)) return id;
         for (Audio.Biblioteca.Voz v : bibTodas) {
             if (v.id.equals(id)) return v.etiqueta() + ", " + Audio.Biblioteca.nombreAcento(v.acento);
@@ -3208,7 +3718,7 @@ public class MainActivity extends Activity {
 
     /** Configuración de una voz para generateContent: de biblioteca con "voice", las demás prediseñadas. */
     static JSONObject configVozGC(String voz) throws Exception {
-        if (esBiblioteca(voz)) return new JSONObject().put("voice", voz);
+        if (esBiblioteca(voz) || VocesDisenadas.esDisenada(voz)) return new JSONObject().put("voice", voz);
         return new JSONObject().put("prebuiltVoiceConfig", new JSONObject().put("voiceName", voz));
     }
 
