@@ -385,6 +385,17 @@ final class Audio {
             return new String[] {n, resto.trim()};
         }
 
+        /** Quita las reacciones del oyente, escritas entre barras: |ajá|. */
+        static String quitarReacciones(String texto) {
+            return texto.replaceAll("\\|[^|\\n]{1,60}\\|", " ").replaceAll("[ \\t]{2,}", " ").trim();
+        }
+
+        /** Estilo del personaje h; si no tiene uno propio, el estilo general. */
+        String estiloDe(Map<String, String> porNombre, int h, String general) {
+            String propio = porNombre.get(normalizar(nombres[h - 1]));
+            return propio == null || propio.trim().isEmpty() ? general : propio.trim();
+        }
+
         /** Devuelve la conversación si el texto empieza con "Nombre:" y tiene de dos a seis nombres; si no, null. */
         static Conversacion detectar(String texto) {
             String t = texto == null ? "" : texto.replace("\r", "");
@@ -544,6 +555,17 @@ final class Audio {
             if (l.equals("es") || l.startsWith("es-")) return true;
             String i = id == null ? "" : id.toLowerCase(Locale.ROOT);
             return l.isEmpty() && i.startsWith("es-");
+        }
+
+        /** Verdadero si la voz es de alguno de los idiomas pedidos, por ejemplo "pt-BR". */
+        static boolean esDeIdioma(String idioma, String id, String[] codigos) {
+            String l = idioma == null ? "" : idioma.toLowerCase(Locale.ROOT).replace('_', '-');
+            String i = id == null ? "" : id.toLowerCase(Locale.ROOT);
+            for (String c : codigos) {
+                String k = c.toLowerCase(Locale.ROOT);
+                if (l.equals(k) || (l.isEmpty() && i.startsWith(k + "-"))) return true;
+            }
+            return false;
         }
 
         /** De es-419-techagent-7 saca "Soporte técnico 7". Si no reconoce el formato, devuelve el id. */

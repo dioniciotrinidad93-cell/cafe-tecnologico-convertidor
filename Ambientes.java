@@ -44,14 +44,19 @@ final class Ambientes {
 
     static final int PAQ_AMBIENTE = 0;
     static final int PAQ_MUSICA = 1;
+    static final int PAQ_AMPLIACION = 2;
+    static final int NUM_PAQUETES = 3;
     /** Los zip están en la raíz del repositorio (rama main), junto a los archivos de la app. */
     static final String[] URL_PAQUETES = {
         MainActivity.REPO + "/raw/main/sonidos-ambiente-cafe-tecnologico.zip",
-        MainActivity.REPO + "/raw/main/musica-clasica-cafe-tecnologico.zip"
+        MainActivity.REPO + "/raw/main/musica-clasica-cafe-tecnologico.zip",
+        MainActivity.REPO + Piezas.CARPETA
     };
-    static final int[] MEGAS_PAQUETES = {20, 19};
+    static final int[] MEGAS_PAQUETES = {20, 19, 23};
+    /** Lo que se gasta al descargar. La ampliación viaja como texto y pesa un tercio más. */
+    static final String[] MEGAS_DESCARGA = {"20", "19", "30,5"};
     /** Cómo se llama cada paquete en los avisos, con su artículo. */
-    static final String[] NOMBRES_PAQUETES = {"el paquete de sonidos", "la música clásica"};
+    static final String[] NOMBRES_PAQUETES = {"el paquete de sonidos", "la música clásica", "la ampliación de sonidos"};
     static final String PREFIJO_ETIQUETA = "sonido ";
     static final String PREFIJO_FONDO = "fondo ";
 
@@ -69,7 +74,19 @@ final class Ambientes {
         "Ficción y magia",
         "Tren y viaje",
         "Música clásica",
-        "Mis sonidos"
+        "Mis sonidos",
+        "Acción y objetos, ampliación",
+        "Ambientes y lugares, ampliación",
+        "Animales, ampliación",
+        "Casa y electrodomésticos, ampliación",
+        "Expresiones humanas, ampliación",
+        "Música por emoción, ampliación",
+        "Naturaleza y clima, ampliación",
+        "Pasos y movimiento, ampliación",
+        "Sirenas y emergencias, ampliación",
+        "Terror y ciencia ficción, ampliación",
+        "Vehículos y transporte, ampliación",
+        "Videojuego, ampliación"
     };
 
     /** De este largo en adelante un sonido sirve de fondo; hasta este otro, como efecto. */
@@ -118,7 +135,8 @@ final class Ambientes {
             this.propio = propio;
             boolean musica = false;
             for (int c : categorias) if (c == CAT_MUSICA) musica = true;
-            this.paquete = propio ? -1 : (musica ? PAQ_MUSICA : PAQ_AMBIENTE);
+            this.paquete = propio ? -1 : musica ? PAQ_MUSICA
+                    : archivo.startsWith("efecto-") ? PAQ_AMPLIACION : PAQ_AMBIENTE;
         }
 
         /** La etiqueta que cambia el fondo a este sonido: "fondo lluvia 1". */
@@ -251,6 +269,139 @@ final class Ambientes {
         "06-schubert-impromptu-op90-no3.mp3|Impromptu, Schubert|9|150.0",
         "07-bach-variaciones-goldberg-aria.mp3|Aria Goldberg, Bach|9|150.0",
         "08-satie-gimnopedia-no1.mp3|Gimnopedia, Satie|9|150.0",
+        // Ampliación: sonidos de Freesound. Paquete aparte.
+        "efecto-explosion-750822.ogg|Explosión 1|11|4.7",
+        "efecto-explosion-caricaturesca-805089.ogg|Explosión caricaturesca|11|6.3",
+        "efecto-taladro-516606.ogg|Taladro 1|11|4.6",
+        "efecto-taladro-501174.ogg|Taladro 2|11|17.2",
+        "efecto-ametralladora-212606.ogg|Ametralladora|12|1.6",
+        "efecto-bar-729329.ogg|Bar|12|120.0",
+        "efecto-ciudad-825591.ogg|Ciudad|12|19.6",
+        "efecto-construccion-646290.ogg|Construcción|12|95.0",
+        "efecto-mercado-407167.ogg|Mercado|12|116.9",
+        "efecto-piscina-817172.ogg|Piscina|12|63.1",
+        "efecto-bosque-462137.ogg|Bosque 3|13|34.6",
+        "efecto-mono-773004.ogg|Mono|13|5.4",
+        "efecto-noche-ranas-503206.ogg|Noche ranas|13|111.9",
+        "efecto-rana-croar-536759.ogg|Rana croar|13|0.6",
+        "efecto-serpiente-siseo-541656.ogg|Serpiente siseo|13|1.9",
+        "efecto-camara-805370.ogg|Cámara|14|0.2",
+        "efecto-chimenea-801780.ogg|Chimenea 3|14|3.3",
+        "efecto-chimenea-382616.ogg|Chimenea 4|14|79.7",
+        "efecto-horno-431210.ogg|Horno|14|46.7",
+        "efecto-lavadora-608720.ogg|Lavadora 1|14|7.4",
+        "efecto-lavadora-384116.ogg|Lavadora 2|14|25.0",
+        "efecto-licuadora-585770.ogg|Licuadora|14|7.0",
+        "efecto-microondas-740328.ogg|Microondas|14|2.6",
+        "efecto-reloj-57211.ogg|Reloj|14|0.3",
+        "efecto-silla-chirriando-583286.ogg|Silla chirriando 1|14|45.8",
+        "efecto-silla-chirriando-689167.ogg|Silla chirriando 2|14|6.4",
+        "efecto-aeropuerto-637294.ogg|Aeropuerto|15|120.0",
+        "efecto-aplauso-estudio-333386.ogg|Aplauso estudio|15|6.1",
+        "efecto-aplausos-178610.ogg|Aplausos|15|4.3",
+        "efecto-aplausos-de-fondo-480687.ogg|Aplausos de fondo|15|9.1",
+        "efecto-bostezo-151240.ogg|Bostezo|15|2.0",
+        "efecto-estornudo-185415.ogg|Estornudo 1|15|1.9",
+        "efecto-estornudo-167641.ogg|Estornudo 2|15|1.8",
+        "efecto-gente-481781.ogg|Gente|15|14.0",
+        "efecto-grito-518773.ogg|Grito|15|3.3",
+        "efecto-grito-miedo-467283.ogg|Grito miedo|15|47.9",
+        "efecto-latido-418788.ogg|Latido|15|0.1",
+        "efecto-latido-documental-418866.ogg|Latido documental|15|1.0",
+        "efecto-leon-grunido-270383.ogg|León gruñido|15|5.0",
+        "efecto-llanto-518993.ogg|Llanto|15|15.0",
+        "efecto-llanto-de-bebe-668793.ogg|Llanto de bebé|15|4.7",
+        "efecto-masticacion-429597.ogg|Masticación|15|0.8",
+        "efecto-multitud-180927.ogg|Multitud|15|48.0",
+        "efecto-respiracion-fuerte-138293.ogg|Respiración fuerte|15|1.4",
+        "efecto-restaurante-394678.ogg|Restaurante|15|120.0",
+        "efecto-ronquido-180336.ogg|Ronquido|15|3.2",
+        "efecto-suspiro-469103.ogg|Suspiro 1|15|0.6",
+        "efecto-suspiro-441511.ogg|Suspiro 2|15|5.3",
+        "efecto-tos-45577.ogg|Tos|15|22.5",
+        "efecto-zombi-540822.ogg|Zombi|15|13.3",
+        "efecto-accion-705535.ogg|Acción|16|5.1",
+        "efecto-electronica-520783.ogg|Electrónica|16|7.2",
+        "efecto-explosion-35464.ogg|Explosión 2|16|3.0",
+        "efecto-guitar-melody-660873.ogg|Guitar melody|16|29.2",
+        "efecto-horror-tension-177101.ogg|Horror tensión 1|16|120.0",
+        "efecto-horror-tension-494986.ogg|Horror tensión 2|16|7.0",
+        "efecto-intro-529954.ogg|Intro|16|12.4",
+        "efecto-misterio-685327.ogg|Misterio|16|34.3",
+        "efecto-outro-470921.ogg|Outro|16|14.8",
+        "efecto-piano-melody-665766.ogg|Piano melody|16|3.9",
+        "efecto-redoble-569113.ogg|Redoble|16|12.0",
+        "efecto-tension-477644.ogg|Tensión|16|109.1",
+        "efecto-violin-melody-508530.ogg|Violin melody|16|6.8",
+        "efecto-cascada-696495.ogg|Cascada 1|17|8.8",
+        "efecto-cascada-223279.ogg|Cascada 2|17|18.7",
+        "efecto-desierto-427401.ogg|Desierto|17|73.0",
+        "efecto-fuego-157185.ogg|Fuego 2|17|1.3",
+        "efecto-lluvia-810469.ogg|Lluvia 3|17|120.0",
+        "efecto-lluvia-fuerte-199835.ogg|Lluvia fuerte 2|17|120.0",
+        "efecto-lluvia-suave-670032.ogg|Lluvia suave 1|17|120.0",
+        "efecto-lluvia-fuerte-691534.ogg|Lluvia fuerte 3|17|9.0",
+        "efecto-lluvia-suave-691541.ogg|Lluvia suave 2|17|7.9",
+        "efecto-playa-757932.ogg|Playa|17|120.0",
+        "efecto-tsunami-613956.ogg|Tsunami|17|5.0",
+        "efecto-viento-464468.ogg|Viento 4|17|86.0",
+        "efecto-viento-fuerte-146914.ogg|Viento fuerte 1|17|120.0",
+        "efecto-viento-suave-454359.ogg|Viento suave|17|75.9",
+        "efecto-viento-fuerte-581432.ogg|Viento fuerte 2|17|2.1",
+        "efecto-volcan-181337.ogg|Volcán|17|11.0",
+        "efecto-pasos-620332.ogg|Pasos|18|1.3",
+        "efecto-pasos-concreto-166507.ogg|Pasos concreto 1|18|0.5",
+        "efecto-pasos-grava-384890.ogg|Pasos grava 1|18|0.5",
+        "efecto-pasos-nieve-384424.ogg|Pasos nieve 1|18|1.0",
+        "efecto-pasos-concreto-807868.ogg|Pasos concreto 2|18|7.3",
+        "efecto-pasos-grava-537835.ogg|Pasos grava 2|18|1.6",
+        "efecto-pasos-madera-148796.ogg|Pasos madera|18|6.8",
+        "efecto-pasos-nieve-384423.ogg|Pasos nieve 2|18|1.2",
+        "efecto-buzzer-423220.ogg|Buzzer|19|1.0",
+        "efecto-sirena-692523.ogg|Sirena|19|8.8",
+        "efecto-sirena-ambulancia-811245.ogg|Sirena ambulancia|19|5.9",
+        "efecto-sirena-antiaerea-828939.ogg|Sirena antiaérea|19|11.5",
+        "efecto-sirena-bomberos-710537.ogg|Sirena bomberos 1|19|120.0",
+        "efecto-sirena-bomberos-787528.ogg|Sirena bomberos 2|19|8.1",
+        "efecto-abeja-zumbido-194931.ogg|Abeja zumbido 1|20|8.5",
+        "efecto-abeja-zumbido-35845.ogg|Abeja zumbido 2|20|6.1",
+        "efecto-alien-803951.ogg|Alien|20|4.0",
+        "efecto-beep-103587.ogg|Beep|20|12.8",
+        "efecto-chime-454611.ogg|Chime|20|4.0",
+        "efecto-computadora-procesando-451343.ogg|Computadora procesando|20|2.8",
+        "efecto-espacio-509249.ogg|Espacio|20|3.6",
+        "efecto-fantasma-380511.ogg|Fantasma|20|11.4",
+        "efecto-glitch-679158.ogg|Glitch|20|4.1",
+        "efecto-nave-espacial-417045.ogg|Nave espacial|20|10.4",
+        "efecto-notificacion-616699.ogg|Notificación|20|2.5",
+        "efecto-portal-401324.ogg|Portal|20|6.5",
+        "efecto-robot-252860.ogg|Robot 1|20|11.6",
+        "efecto-robot-688244.ogg|Robot 2|20|5.5",
+        "efecto-teclado-517987.ogg|Teclado 2|20|12.0",
+        "efecto-teclado-546046.ogg|Teclado 3|20|100.0",
+        "efecto-zap-482235.ogg|Zap|20|4.0",
+        "efecto-avion-453710.ogg|Avión|21|120.0",
+        "efecto-avion-de-combate-515245.ogg|Avión de combate|21|6.3",
+        "efecto-camion-405086.ogg|Camión 1|21|91.0",
+        "efecto-camion-653001.ogg|Camión 2|21|9.5",
+        "efecto-metro-721022.ogg|Metro|21|5.0",
+        "efecto-motocicleta-518173.ogg|Motocicleta 1|21|10.0",
+        "efecto-motocicleta-450034.ogg|Motocicleta 2|21|120.0",
+        "efecto-motor-encendiendo-401554.ogg|Motor encendiendo|21|2.5",
+        "efecto-trafico-807727.ogg|Tráfico|21|120.0",
+        "efecto-cuenta-regresiva-264383.ogg|Cuenta regresiva|22|9.1",
+        "efecto-error-192196.ogg|Error 1|22|120.0",
+        "efecto-error-493163.ogg|Error 2|22|2.8",
+        "efecto-explosion-game-425336.ogg|Explosión de juego 1|22|8.5",
+        "efecto-explosion-game-259962.ogg|Explosión de juego 2|22|0.6",
+        "efecto-game-over-533034.ogg|Game over|22|4.8",
+        "efecto-level-up-156447.ogg|Level up|22|13.2",
+        "efecto-logro-331361.ogg|Logro|22|3.4",
+        "efecto-pop-619828.ogg|Pop|22|0.8",
+        "efecto-pop-up-377020.ogg|Pop up|22|0.1",
+        "efecto-power-up-647977.ogg|Power up 1|22|1.9",
+        "efecto-power-up-478343.ogg|Power up 2|22|1.2",
+        "efecto-swoosh-416473.ogg|Swoosh|22|9.0",
     };
 
     static final List<Sonido> TODOS = new ArrayList<>();
@@ -387,6 +538,7 @@ final class Ambientes {
      * nada puede escribirse fuera de la carpeta. Devuelve cuántos sonidos del paquete quedaron.
      */
     static int descargar(Context c, int paquete, Progreso progreso) throws Exception {
+        if (paquete == PAQ_AMPLIACION) return descargarAmpliacion(c, progreso);
         File dir = carpeta(c);
         File zip = new File(dir, "paquete" + paquete + ".zip.part");
         HttpURLConnection con = (HttpURLConnection) new URL(URL_PAQUETES[paquete]).openConnection();
@@ -434,6 +586,13 @@ final class Ambientes {
         }
 
         if (progreso != null) progreso.porcentaje(90);
+        extraer(dir, zip, paquete);
+        if (progreso != null) progreso.porcentaje(100);
+        return cuantosDisponibles(c, paquete);
+    }
+
+    /** Guarda en la carpeta los sonidos conocidos de un ZIP ya descargado y borra el ZIP. */
+    private static void extraer(File dir, File zip, int paquete) throws Exception {
         ZipInputStream zin = new ZipInputStream(new FileInputStream(zip));
         try {
             long acumulado = 0;
@@ -476,8 +635,72 @@ final class Ambientes {
             zin.close();
             zip.delete();
         }
+    }
+
+    /** Descarga la ampliación por piezas. La parte que ya está completa no se vuelve a bajar. */
+    private static int descargarAmpliacion(Context c, Progreso progreso) throws Exception {
+        File dir = carpeta(c);
+        boolean[] falta = new boolean[Piezas.PARTES];
+        for (Sonido s : TODOS) {
+            if (s.paquete == PAQ_AMPLIACION && !disponible(c, s)) {
+                falta[Piezas.parteDe(s.archivo)] = true;
+            }
+        }
+        long total = 0;
+        for (int p = 0; p < Piezas.PARTES; p++) if (falta[p]) total += Piezas.BYTES_PARTE[p];
+        long[] leido = {0};
+        for (int p = 0; p < Piezas.PARTES; p++) {
+            if (!falta[p]) continue;
+            File[] piezas = new File[Piezas.PIEZAS_POR_PARTE];
+            File zip = new File(dir, "ampliacion" + p + ".zip.part");
+            try {
+                for (int i = 0; i < piezas.length; i++) {
+                    piezas[i] = new File(dir, Piezas.nombrePieza(p, i) + ".part");
+                    bajarPieza(MainActivity.REPO + Piezas.CARPETA + Piezas.nombrePieza(p, i),
+                            piezas[i], leido, total, progreso);
+                }
+                Piezas.unir(piezas, zip, Piezas.SHA256_ZIP[p]);
+                extraer(dir, zip, PAQ_AMPLIACION);
+            } finally {
+                for (File f : piezas) if (f != null) f.delete();
+                zip.delete();
+            }
+        }
         if (progreso != null) progreso.porcentaje(100);
-        return cuantosDisponibles(c, paquete);
+        return cuantosDisponibles(c, PAQ_AMPLIACION);
+    }
+
+    private static void bajarPieza(String url, File destino, long[] leido, long total,
+                                   Progreso progreso) throws Exception {
+        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            con.setConnectTimeout(20000);
+            con.setReadTimeout(30000);
+            con.setInstanceFollowRedirects(true);
+            int cod = con.getResponseCode();
+            if (cod != 200) {
+                throw new Exception("GitHub respondió con el código " + cod + ".");
+            }
+            try (InputStream in = con.getInputStream();
+                 OutputStream out = new FileOutputStream(destino)) {
+                byte[] buf = new byte[32768];
+                long este = 0;
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    este += n;
+                    leido[0] += n;
+                    if (este > MAX_SONIDO) {
+                        throw new Exception("Una pieza es más grande de lo esperado.");
+                    }
+                    out.write(buf, 0, n);
+                    if (total > 0 && progreso != null) {
+                        progreso.porcentaje((int) Math.min(89, leido[0] * 90 / total));
+                    }
+                }
+            }
+        } finally {
+            con.disconnect();
+        }
     }
 
     // ---------- Sonidos propios ----------

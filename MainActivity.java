@@ -110,6 +110,57 @@ public class MainActivity extends Activity {
         {"Muy lento", "very slow"},
         {"Rápido", "quickly"},
         {"Gritando", "shouting"},
+        {"Respiración", "breath"},
+        {"Respiración agitada", "heavy breath"},
+        {"Exhalar", "exhales"},
+        {"Jadeo", "pant"},
+        {"Grito ahogado de sorpresa", "gasp"},
+        {"Tos", "cough"},
+        {"Carraspeo", "throat-clearing"},
+        {"Bostezo", "yawn"},
+        {"Estornudo", "sneeze"},
+        {"Risita", "giggle"},
+        {"Risa entre dientes", "chuckle"},
+        {"Resoplido de risa", "snort"},
+        {"Sollozo", "sob"},
+        {"Gemido de queja", "groan"},
+        {"Gruñido", "grunt"},
+        {"Quejido", "whimper"},
+        {"Chasquido de desaprobación", "tsk"},
+        {"Uf, de alivio", "phew"},
+        {"Ovación", "cheer"},
+        {"Pausa corta de la voz", "short pause"},
+        {"Pausa larga de la voz", "long pause"},
+    };
+
+    /** Sonidos de la voz que Google documenta entre ángulos; en el texto se escriben entre llaves. */
+    static final String[] EVENTOS_VOZ = {
+        "breath", "heavy breath", "exhales", "pant", "gasp", "cough", "throat-clearing", "yawn",
+        "sneeze", "giggle", "chuckle", "snort", "sob", "groan", "grunt", "whimper", "tsk",
+        "phew", "cheer", "short pause", "long pause"
+    };
+
+    static final String[] REACCIONES = {
+        "ajá", "claro", "sí", "mmm", "¿en serio?", "no me digas", "qué bien", "ay, no", "¡vaya!"
+    };
+
+    static final String[] IDIOMAS_BIB = {
+        "Español", "Portugués de Brasil", "Portugués de Portugal", "Inglés de Estados Unidos",
+        "Inglés del Reino Unido", "Francés", "Italiano", "Alemán"
+    };
+    static final String[][] CODIGOS_BIB = {
+        {"es-419", "es-ES"}, {"pt-BR"}, {"pt-PT"}, {"en-US"}, {"en-GB"}, {"fr-FR"}, {"it-IT"},
+        {"de-DE"}
+    };
+    static final String[] FRASES_BIB = {
+        "Hola, soy una voz de la biblioteca de Café Tecnológico. Así sueno cuando leo tus textos.",
+        "Olá, sou uma voz da biblioteca do Café Tecnológico. É assim que eu leio os seus textos.",
+        "Olá, sou uma voz da biblioteca do Café Tecnológico. É assim que leio os seus textos.",
+        "Hello, I am a voice from the Café Tecnológico library. This is how I read your texts.",
+        "Hello, I am a voice from the Café Tecnológico library. This is how I read your texts.",
+        "Bonjour, je suis une voix de la bibliothèque de Café Tecnológico.",
+        "Ciao, sono una voce della biblioteca di Café Tecnológico.",
+        "Hallo, ich bin eine Stimme aus der Bibliothek von Café Tecnológico."
     };
 
     static final String[][] CARAS = {
@@ -218,7 +269,25 @@ public class MainActivity extends Activity {
     static final int NUM_VIAS_CONV = 5;
 
     static final String AYUDA_NOVEDADES =
-            "Novedades de la versión 1.12.0.\n\n"
+            "Novedades de la versión 1.13.0.\n\n"
+            + "Reacciones del oyente: en una conversación, el botón Reacción del oyente, en "
+            + "Herramientas, inserta algo como |ajá| dentro de una intervención, y la otra persona "
+            + "lo dice por encima sin cortar el turno. Funciona mejor con el modelo Flash que con "
+            + "Flash Lite.\n\n"
+            + "Estilo de cada personaje: en Voz y estilo, escribe la conversación y pulsa Estilo de "
+            + "cada personaje. Quien no tenga uno usa el estilo general.\n\n"
+            + "Más expresiones de voz: respiración, tos, bostezo, risita, carraspeo, pausas y "
+            + "otras, al final de la lista de Expresiones de voz.\n\n"
+            + "Biblioteca de voces en más idiomas: elige el idioma y pulsa Cargar las voces de la "
+            + "biblioteca. Al cargar un idioma se reemplaza la lista anterior.\n\n"
+            + "Lista ampliada de sonidos: hay 132 sonidos nuevos. En Herramientas, abre Sonidos de "
+            + "ambiente y emociones y pulsa Descargar la ampliación de sonidos. Son unos 30,5 megas "
+            + "de descarga, en dos partes de unos 15,2; los sonidos que ya tienes no cambian. Aparecen en categorías que terminan en "
+            + "la palabra ampliación.";
+
+    static final String AYUDA_ANTERIORES =
+            "Novedades anteriores. Aquí están las de las tres versiones previas.\n\n"
+            + "Novedades de la versión 1.12.0.\n\n"
             + "Diseño de voz, función experimental. Hay una sección nueva. Paso 1: describe la voz "
             + "que quieres, ponle nombre, elige el género y pulsa Crear la voz y escuchar la "
             + "muestra. Paso 2: en Mis voces diseñadas puedes escuchar la muestra, cambiar el "
@@ -229,10 +298,8 @@ public class MainActivity extends Activity {
             + "Ten en cuenta: crear voces gasta cupo de tu clave. En una conversación con voces "
             + "diseñadas, cada intervención es una petición aparte, con un máximo de 24, y la app "
             + "te dice cuántas serán antes de empezar. Puedes guardar hasta 200 voces por "
-            + "proyecto, y una voz que no uses en un año caduca. Las voces se crean en español.";
-
-    static final String AYUDA_ANTERIORES =
-            "Novedades anteriores. Aquí están las de las tres versiones previas.\n\n"
+            + "proyecto, y una voz que no uses en un año caduca. Las voces se crean en español."
+            + "\n\n"
             + "Novedades de la versión 1.11.0.\n\n"
             + "Pantalla más sencilla. Arriba quedan solo lo esencial: el texto, el botón Convertir "
             + "a audio y el estado. Todo lo demás está en secciones que se abren y se cierran con "
@@ -269,31 +336,7 @@ public class MainActivity extends Activity {
             + "el audio se pide por tramos y se une: tarda más y gasta más cupo de tu clave. Con "
             + "las voces del teléfono, del tercer nombre en adelante las voces se distinguen "
             + "cambiando el tono."
-            + "\n\n"
-            + "Novedades de la versión 1.9.0.\n"
-            + "Voces del teléfono. Debajo de la clave API hay una lista nueva, Motor de voz. La "
-            + "primera opción es Gemini, como siempre. Las demás son los motores de texto a voz que "
-            + "tengas instalados en el teléfono. Al elegir uno, aparecen el idioma, la voz, una "
-            + "segunda voz para conversaciones, la velocidad, el tono y el botón Probar la voz del "
-            + "teléfono. No necesita clave API. Con estas voces no se aplican el estilo ni las "
-            + "expresiones de voz; los efectos, las pausas, los fondos y las conversaciones de dos "
-            + "voces funcionan igual. Si tu lector de pantalla usa el mismo motor, puede quedarse "
-            + "callado unos momentos mientras se convierte; la app avisa con sonidos.\n\n"
-            + "Cambio de fondo con transición. Escribe [fondo lluvia 1] en el texto y, desde ese "
-            + "punto, el fondo cambia a la lluvia con un fundido cruzado de 3 segundos, sin "
-            + "detener la voz. Con [sin fondo] el fondo se quita con un desvanecimiento. Puedes "
-            + "cambiar hasta 10 veces por audio. Mantén presionado un sonido y elige Cambiar el "
-            + "fondo en este punto del texto, y la app escribe la etiqueta por ti.\n\n"
-            + "Mis sonidos. En la pantalla de sonidos hay una categoría nueva donde agregas tus "
-            + "propios efectos, sonidos de ambiente o pistas, en MP3, M4A, OGG o WAV, de hasta 40 "
-            + "megas y 10 minutos. Se guardan en la app, y los usas igual que los demás: como "
-            + "fondo, como efecto con [sonido nombre] o con cambio de fondo. Mantén presionado "
-            + "uno para cambiarle el nombre o borrarlo. Usa solo sonidos que tengas derecho a "
-            + "usar.\n\n"
-            + "Música clásica. Hay ocho piezas de piano de dominio público o con licencia libre, "
-            + "para usar de fondo: Claro de luna, Patética, Nocturno, Gota de lluvia, Sonata fácil, "
-            + "Impromptu, Aria Goldberg y Gimnopedia. Se descargan aparte, unos 19 megas, desde la "
-            + "pantalla de sonidos. Los créditos están en Licencias.";
+            + "\n\n";
 
     SharedPreferences prefs;
     ScrollView pantalla;
@@ -373,6 +416,9 @@ public class MainActivity extends Activity {
     MediaPlayer reproductor;
     MediaPlayer sonidoCarga;
     final HashMap<String, Integer> viaConv = new HashMap<>();
+    /** Estilo propio de cada personaje, por nombre normalizado. */
+    volatile HashMap<String, String> estilosPersonaje = new HashMap<>();
+    Spinner listaBibIdioma;
     boolean ocupado = false;
     volatile boolean cancelar = false;
     long codigoVersion = 0;
@@ -525,6 +571,11 @@ public class MainActivity extends Activity {
         campoEstilo.setHint("Ejemplo: en tono alegre y pausado");
         campoEstilo.setText(prefs.getString("estilo", ""));
         agregar(contGemini, "Estilo de la voz, opcional", campoEstilo);
+
+        Button botonEstilos = new Button(this);
+        botonEstilos.setText("Estilo de cada personaje de la conversación");
+        botonEstilos.setOnClickListener(v -> editarEstilos());
+        contGemini.addView(botonEstilos);
         secVoz.cuerpo.addView(contGemini);
         construirSistema(secVoz.cuerpo);
 
@@ -543,6 +594,11 @@ public class MainActivity extends Activity {
         botonExpresiones = new Button(this);
         botonExpresiones.setText("Expresiones de voz");
         secHerr.cuerpo.addView(botonExpresiones);
+
+        Button botonReaccion = new Button(this);
+        botonReaccion.setText("Reacción del oyente, para conversaciones");
+        botonReaccion.setOnClickListener(v -> elegirReaccion());
+        secHerr.cuerpo.addView(botonReaccion);
 
         botonEfectos = new Button(this);
         botonEfectos.setText("Efectos de sonido");
@@ -1224,6 +1280,7 @@ public class MainActivity extends Activity {
         final String clave = campoClave.getText().toString().trim();
         final String texto = campoTexto.getText().toString().trim();
         final String estilo = campoEstilo.getText().toString().trim();
+        estilosPersonaje = leerEstilos();
         final String nombre = campoNombre.getText().toString();
         final String modelo = (String) listaModelo.getSelectedItem();
         final VocesSistema.Motor motorSis = motorElegido();
@@ -1494,8 +1551,11 @@ public class MainActivity extends Activity {
                             Audio.Conversacion.Turno t = juntos.get(k);
                             avisar("Intervención " + (k + 1) + " de " + juntos.size() + ", "
                                     + conv.nombres[t.h - 1] + ".");
-                            partes.add(Audio.desdeBytes(pedirDisenada(clave, modelo, estilo,
-                                    t.t, conv.voces, t.h - 1)));
+                            String dicho = Audio.Conversacion.quitarReacciones(t.t);
+                            if (dicho.isEmpty()) continue;
+                            partes.add(Audio.desdeBytes(pedirDisenada(clave, modelo,
+                                    conv.estiloDe(estilosPersonaje, t.h, estilo),
+                                    dicho, conv.voces, t.h - 1)));
                         }
                         datos = Audio.unir(partes, 350, 0);
                         conv.hablante = conv.ultimoDe(turnos);
@@ -1633,6 +1693,9 @@ public class MainActivity extends Activity {
         for (String[] par : CARAS) {
             if (t.contains(par[0])) t = t.replace(par[0], "[" + par[1] + "] ");
         }
+        for (String ev : EVENTOS_VOZ) {
+            t = t.replace("{" + ev + "}", "<" + ev + ">");
+        }
         return t.replaceAll("\\{([^{}\\n]+)\\}", "[$1]");
     }
 
@@ -1643,6 +1706,7 @@ public class MainActivity extends Activity {
             if (t.contains(par[0])) t = t.replace(par[0], " ");
         }
         t = t.replaceAll("\\{[^{}\\n]*\\}", " ");
+        t = t.replaceAll("\\|[^|\\n]{1,60}\\|", " ");
         return t.replaceAll("[ \\t]{2,}", " ");
     }
 
@@ -2245,6 +2309,74 @@ public class MainActivity extends Activity {
         Toast.makeText(this, aviso, Toast.LENGTH_SHORT).show();
     }
 
+    // ---------- Reacciones y estilo por personaje (versión 1.13.0) ----------
+
+    void elegirReaccion() {
+        new AlertDialog.Builder(this)
+                .setTitle("Reacción del oyente")
+                .setItems(REACCIONES, (d, cual) -> insertarEtiqueta(" |" + REACCIONES[cual] + "| ",
+                        "Se insertó la reacción " + REACCIONES[cual] + " entre barras. Déjala "
+                        + "dentro de la intervención de quien habla: la dirá la otra persona."))
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    HashMap<String, String> leerEstilos() {
+        HashMap<String, String> r = new HashMap<>();
+        try {
+            JSONObject o = new JSONObject(prefs.getString("estilos_personaje", "{}"));
+            java.util.Iterator<String> it = o.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                r.put(k, o.optString(k, ""));
+            }
+        } catch (Exception ignorada) {
+            // sin estilos guardados
+        }
+        return r;
+    }
+
+    void editarEstilos() {
+        Audio.Conversacion c = Audio.Conversacion.detectar(campoTexto.getText().toString());
+        if (c == null) {
+            rechazar("Primero escribe la conversación: cada línea empieza con un nombre y dos "
+                    + "puntos, con al menos dos nombres.");
+            return;
+        }
+        final HashMap<String, String> estilos = leerEstilos();
+        LinearLayout caja = new LinearLayout(this);
+        caja.setOrientation(LinearLayout.VERTICAL);
+        final List<EditText> campos = new ArrayList<>();
+        for (String nombre : c.nombres) {
+            EditText campo = new EditText(this);
+            campo.setInputType(InputType.TYPE_CLASS_TEXT);
+            campo.setSingleLine(true);
+            campo.setHint("Ejemplo: alegre y rápido");
+            String previo = estilos.get(Audio.Conversacion.normalizar(nombre));
+            campo.setText(previo == null ? "" : previo);
+            agregar(caja, "Estilo de " + nombre, campo);
+            campos.add(campo);
+        }
+        android.widget.ScrollView rollo = new android.widget.ScrollView(this);
+        rollo.addView(caja);
+        new AlertDialog.Builder(this)
+                .setTitle("Estilo de cada personaje")
+                .setView(rollo)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    for (int i = 0; i < c.nombres.length; i++) {
+                        String k = Audio.Conversacion.normalizar(c.nombres[i]);
+                        String v = campos.get(i).getText().toString().trim();
+                        if (v.isEmpty()) estilos.remove(k);
+                        else estilos.put(k, v);
+                    }
+                    prefs.edit().putString("estilos_personaje",
+                            new JSONObject(estilos).toString()).apply();
+                    decir("Estilos guardados. Un personaje sin estilo usa el estilo general.");
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
     void insertarSonido(Ambientes.Sonido s) {
         insertarEtiqueta("[" + s.etiqueta + "]", "Se insertó la etiqueta " + s.etiqueta
                 + " en el texto.");
@@ -2336,7 +2468,7 @@ public class MainActivity extends Activity {
             b.setEnabled(false);
         } else {
             b.setText("Descargar " + Ambientes.NOMBRES_PAQUETES[paquete] + ", unos "
-                    + Ambientes.MEGAS_PAQUETES[paquete] + " megas");
+                    + Ambientes.MEGAS_DESCARGA[paquete] + " megas");
         }
         b.setOnClickListener(v -> descargarPaquete(paquete));
         l.addView(b);
@@ -2347,10 +2479,12 @@ public class MainActivity extends Activity {
         final LinearLayout l = contenidoSonidos;
         if (l == null) return;
         l.removeAllViews();
-        final int[] hay = {Ambientes.cuantosDisponibles(this, Ambientes.PAQ_AMBIENTE),
-                Ambientes.cuantosDisponibles(this, Ambientes.PAQ_MUSICA)};
-        final int[] total = {Ambientes.totalDe(Ambientes.PAQ_AMBIENTE),
-                Ambientes.totalDe(Ambientes.PAQ_MUSICA)};
+        final int[] hay = new int[Ambientes.NUM_PAQUETES];
+        final int[] total = new int[Ambientes.NUM_PAQUETES];
+        for (int q = 0; q < Ambientes.NUM_PAQUETES; q++) {
+            hay[q] = Ambientes.cuantosDisponibles(this, q);
+            total[q] = Ambientes.totalDe(q);
+        }
 
         final TextView cabecera = new TextView(this);
         cabecera.setTextSize(16);
@@ -2362,20 +2496,29 @@ public class MainActivity extends Activity {
                     + "o con TalkBack doble toque y mantener, para usarlo de fondo del audio, para "
                     + "cambiar de fondo en medio del texto o para insertarlo como efecto. En Mis "
                     + "sonidos puedes agregar los tuyos.";
-            if (hay[0] == 0 && hay[1] == 0) {
-                cabecera.setText("Hay " + (total[0] + total[1]) + " sonidos de ambiente, emociones y "
+            if (hay[0] == 0 && hay[1] == 0 && hay[2] == 0) {
+                cabecera.setText("Hay " + (total[0] + total[1] + total[2]) + " sonidos de ambiente, emociones y "
                         + "música. No viajan dentro de la app, para que no pese: descarga los "
                         + "paquetes que quieras, una sola vez, y después funcionan sin internet. "
                         + uso);
             } else {
                 cabecera.setText("Sonidos y emociones: " + hay[0] + " de " + total[0]
                         + " descargados. Música clásica: " + hay[1] + " de " + total[1]
-                        + " descargadas. " + uso);
+                        + " descargadas. Ampliación: " + hay[2] + " de " + total[2]
+                        + " descargados. " + (hay[2] < total[2] ? "Hay " + total[2]
+                        + " sonidos nuevos: al descargar la ampliación gastas unos "
+                        + Ambientes.MEGAS_DESCARGA[2] + " megas en dos partes de unos 15,2, y los sonidos que ya tienes "
+                        + "no cambian. " : "") + uso);
             }
-            for (int q = 0; q < 2; q++) {
+            for (int q = 0; q < Ambientes.NUM_PAQUETES; q++) {
                 if (hay[q] < total[q]) botonDescarga(l, q);
             }
+            List<Integer> orden = new ArrayList<>();
             for (int i = 0; i < Ambientes.CATEGORIAS.length; i++) {
+                if (i != Ambientes.CAT_PROPIOS) orden.add(i);
+            }
+            orden.add(Ambientes.CAT_PROPIOS);
+            for (final int i : orden) {
                 final int cat = i;
                 int n = Ambientes.deCategoria(i).size();
                 Button b = new Button(this);
@@ -2482,11 +2625,11 @@ public class MainActivity extends Activity {
                     l.addView(vacio);
                 }
             } else {
-                boolean[] falta = new boolean[2];
+                boolean[] falta = new boolean[Ambientes.NUM_PAQUETES];
                 for (Ambientes.Sonido s : sonidos) {
                     if (!Ambientes.disponible(this, s) && s.paquete >= 0) falta[s.paquete] = true;
                 }
-                for (int q = 0; q < 2; q++) {
+                for (int q = 0; q < Ambientes.NUM_PAQUETES; q++) {
                     if (falta[q]) botonDescarga(l, q);
                 }
             }
@@ -2528,7 +2671,7 @@ public class MainActivity extends Activity {
         descargandoSonidos = true;
         llenarSonidos(false);
         decir("Descargando " + Ambientes.NOMBRES_PAQUETES[paquete] + ", unos "
-                + Ambientes.MEGAS_PAQUETES[paquete] + " megas. Te aviso al llegar al 25, al 50 y al "
+                + Ambientes.MEGAS_DESCARGA[paquete] + " megas. Te aviso al llegar al 25, al 50 y al "
                 + "75 por ciento. No cierres la app.");
         new Thread(() -> {
             final int[] ultimo = {0};
@@ -2569,7 +2712,8 @@ public class MainActivity extends Activity {
     }
 
     void confirmarBorrarSonidos() {
-        int megas = Ambientes.MEGAS_PAQUETES[0] + Ambientes.MEGAS_PAQUETES[1];
+        int megas = 0;
+        for (int paq : Ambientes.MEGAS_PAQUETES) megas += paq;
         new AlertDialog.Builder(this)
                 .setTitle("Borrar los sonidos")
                 .setMessage("Se borrarán los sonidos y la música descargados y se liberarán unos "
@@ -3548,8 +3692,27 @@ public class MainActivity extends Activity {
         bibVozId = prefs.getString("bib_voz", "");
         bibVoz2Id = prefs.getString("bib_voz2", "");
 
+        listaBibIdioma = new Spinner(this);
+        listaBibIdioma.setAdapter(adaptador(IDIOMAS_BIB));
+        listaBibIdioma.setSelection(idiomaBib());
+        agregar(raiz, "Idioma de la biblioteca", listaBibIdioma);
+        listaBibIdioma.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> padre, android.view.View vista, int pos,
+                                       long id) {
+                if (pos == idiomaBib()) return;
+                prefs.edit().putInt("bib_idioma", pos).apply();
+                decir("Elegiste " + IDIOMAS_BIB[pos] + ". Pulsa Cargar las voces de la "
+                        + "biblioteca para traer las de ese idioma.");
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> padre) {
+            }
+        });
+
         botonCargarBib = new Button(this);
-        botonCargarBib.setText("Cargar las voces en español de la biblioteca");
+        botonCargarBib.setText("Cargar las voces de la biblioteca");
         raiz.addView(botonCargarBib);
 
         usarBib = new CheckBox(this);
@@ -3622,7 +3785,7 @@ public class MainActivity extends Activity {
         usarBib.setOnCheckedChangeListener((b, marcada) -> {
             if (marcada && usarDis != null && usarDis.isChecked()) usarDis.setChecked(false);
             if (marcada && bibTodas.isEmpty()) {
-                decir("Marcaste usar la biblioteca. Primero pulsa Cargar las voces en español de "
+                decir("Marcaste usar la biblioteca. Primero pulsa Cargar las voces de "
                         + "la biblioteca.");
             } else {
                 decir(marcada ? "Se usará la voz de la biblioteca al convertir."
@@ -3645,6 +3808,10 @@ public class MainActivity extends Activity {
         listaBibRegion.setSelection(sel);
         cargandoBib = false;
         refrescarVocesBib();
+    }
+
+    int idiomaBib() {
+        return Math.max(0, Math.min(prefs.getInt("bib_idioma", 0), IDIOMAS_BIB.length - 1));
     }
 
     String regionBibElegida() {
@@ -3766,18 +3933,20 @@ public class MainActivity extends Activity {
         botonConvertir.setEnabled(false);
         botonCargarBib.setEnabled(false);
         botonProbarBib.setEnabled(false);
-        decir("Cargando las voces en español de la biblioteca. Espera un momento.");
+        final int idioma = idiomaBib();
+        decir("Cargando las voces de la biblioteca en " + IDIOMAS_BIB[idioma]
+                + ". Espera un momento.");
         iniciarCarga();
         new Thread(() -> {
             String error = null;
             List<Audio.Biblioteca.Voz> r = new ArrayList<>();
             try {
                 try {
-                    r = descargarVoces(clave, true);
+                    r = descargarVoces(clave, true, CODIGOS_BIB[idioma]);
                 } catch (ApiException e) {
                     if (e.codigo == 429 || e.codigo == 401 || e.codigo == 403) throw e;
                 }
-                if (r.isEmpty()) r = descargarVoces(clave, false);
+                if (r.isEmpty()) r = descargarVoces(clave, false, CODIGOS_BIB[idioma]);
             } catch (Exception e) {
                 error = e.getMessage() == null ? e.toString() : e.getMessage();
             }
@@ -3792,7 +3961,7 @@ public class MainActivity extends Activity {
                 if (falla != null || voces.isEmpty()) {
                     sonar("aviso");
                     decir("No se pudieron cargar las voces. "
-                            + (falla != null ? falla : "Google no devolvió voces en español.")
+                            + (falla != null ? falla : "Google no devolvió voces en ese idioma.")
                             + " Las 30 voces de siempre siguen funcionando.");
                     return;
                 }
@@ -3800,19 +3969,22 @@ public class MainActivity extends Activity {
                 prefs.edit().putString("bib_voces", Audio.Biblioteca.serializar(voces)).apply();
                 llenarRegionesBib(regionBibElegida());
                 sonar("exito");
-                decir("Se cargaron " + voces.size() + " voces en español. Elige la región, el "
+                decir("Se cargaron " + voces.size() + " voces. Elige la región, el "
                         + "género y la voz, y pulsa Probar la voz elegida de la biblioteca.");
             });
         }).start();
     }
 
-    List<Audio.Biblioteca.Voz> descargarVoces(String clave, boolean filtrar) throws Exception {
+    List<Audio.Biblioteca.Voz> descargarVoces(String clave, boolean filtrar, String[] codigos)
+            throws Exception {
         List<Audio.Biblioteca.Voz> r = new ArrayList<>();
         String token = "";
         for (int pagina = 0; pagina < 8; pagina++) {
             if (cancelar) throw new Exception(MSG_DETENIDA);
             String url = BASE + "/voices?page_size=1000";
-            if (filtrar) url += "&language_code=es-419&language_code=es-ES";
+            if (filtrar) {
+                for (String c : codigos) url += "&language_code=" + c;
+            }
             if (!token.isEmpty()) url += "&page_token=" + java.net.URLEncoder.encode(token, "UTF-8");
             JSONObject resp = new JSONObject(obtener(url, clave));
             JSONArray lista = resp.optJSONArray("voices");
@@ -3823,7 +3995,9 @@ public class MainActivity extends Activity {
                     JSONObject p = o.optJSONObject("prompted");
                     String id = campoVoz(o, p, "id");
                     String idioma = campoVoz(o, p, "language_code");
-                    if (id.isEmpty() || !Audio.Biblioteca.esEspanol(idioma, id)) continue;
+                    boolean espanol = codigos[0].startsWith("es");
+                    if (id.isEmpty() || !(espanol ? Audio.Biblioteca.esEspanol(idioma, id)
+                            : Audio.Biblioteca.esDeIdioma(idioma, id, codigos))) continue;
                     String acento = campoVoz(o, p, "accent");
                     if (acento.isEmpty()) acento = campoVoz(o, p, "region_code");
                     if (acento.isEmpty() && id.toLowerCase(Locale.ROOT).startsWith("es-es")) {
@@ -3865,7 +4039,7 @@ public class MainActivity extends Activity {
         if (ocupado || perfeccionando) return;
         final Audio.Biblioteca.Voz v = bibElegida();
         if (v == null) {
-            rechazar("No hay una voz de la biblioteca elegida. Pulsa Cargar las voces en español "
+            rechazar("No hay una voz de la biblioteca elegida. Pulsa Cargar las voces "
                     + "de la biblioteca y elige una.");
             return;
         }
@@ -3877,8 +4051,12 @@ public class MainActivity extends Activity {
         }
         final String modelo = (String) listaModelo.getSelectedItem();
         final String estilo = campoEstilo.getText().toString().trim();
-        final String frase = "Hola, soy una voz de la biblioteca de Café Tecnológico. "
-                + "Así sueno cuando leo tus textos.";
+        String idiomaVoz = v.id.toLowerCase(Locale.ROOT);
+        int cual = 0;
+        for (int i = 1; i < CODIGOS_BIB.length; i++) {
+            if (idiomaVoz.startsWith(CODIGOS_BIB[i][0].toLowerCase(Locale.ROOT) + "-")) cual = i;
+        }
+        final String frase = FRASES_BIB[cual];
         guardarPrefs();
         ocupado = true;
         cancelar = false;
@@ -4144,7 +4322,8 @@ public class MainActivity extends Activity {
                 JSONObject meta = new JSONObject();
                 meta.put("type", "speech_metadata");
                 meta.put("speaker", Audio.Conversacion.IDS[t.h - 1]);
-                if (hayEstilo) meta.put("style", estilo);
+                String propio = conv.estiloDe(estilosPersonaje, t.h, estilo);
+                if (!propio.isEmpty()) meta.put("style", propio);
                 JSONObject parte = new JSONObject();
                 parte.put("type", "text");
                 parte.put("text", t.t);
@@ -4186,12 +4365,20 @@ public class MainActivity extends Activity {
             for (Audio.Conversacion.Turno t : turnos) {
                 JSONObject meta = new JSONObject();
                 meta.put("speaker", Audio.Conversacion.IDS[t.h - 1]);
-                if (hayEstilo) meta.put("style", estilo);
+                String propio = conv.estiloDe(estilosPersonaje, t.h, estilo);
+                if (!propio.isEmpty()) meta.put("style", propio);
                 partes.put(new JSONObject().put("text", t.t).put("speech_metadata", meta));
             }
         } else {
             StringBuilder sb = new StringBuilder();
             if (hayEstilo) sb.append("Di con estilo ").append(estilo).append(":\n");
+            for (int h = 1; h <= 2; h++) {
+                String propio = conv.estiloDe(estilosPersonaje, h, "");
+                if (!propio.isEmpty()) {
+                    sb.append(Audio.Conversacion.IDS[h - 1]).append(" habla con estilo ")
+                            .append(propio).append(".\n");
+                }
+            }
             for (int i = 0; i < turnos.size(); i++) {
                 Audio.Conversacion.Turno t = turnos.get(i);
                 if (i > 0) sb.append('\n');
